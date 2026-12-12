@@ -107,7 +107,12 @@ import { StoryMapPanel } from "../storymap/StoryMapPanel";
 import { StoryMapPresenter } from "../storymap/StoryMapPresenter";
 import { CredentialStorageWarning } from "./CredentialStorageWarning";
 import { DiagnosticsDialog } from "./DiagnosticsDialog";
+import { EmptyCanvasLauncher } from "./EmptyCanvasLauncher";
+import { FloatingActionDock } from "./FloatingActionDock";
 import { FileDropOverlay } from "./FileDropOverlay";
+import { serviceUrlParameter } from "../../lib/data-url";
+import { chromeToggle } from "../../lib/layout-params";
+import { projectUrlFromLocation } from "../../lib/project-url";
 import { CreationTemplateDialog } from "./CreationTemplateDialog";
 import { FileNamePromptDialog } from "./FileNamePromptDialog";
 import { ProjectPluginTrustDialog } from "./ProjectPluginTrustDialog";
@@ -177,6 +182,7 @@ interface DesktopShellProps {
   startupProjectSettled?: boolean;
   mapAppAPI: ReturnType<typeof createAppAPI> | null;
   themeMode: ThemeMode;
+  onSetThemeMode?: (mode: ThemeMode) => void;
   onToggleThemeMode: () => void;
   onMapReady?: (app: ReturnType<typeof createAppAPI>) => void;
 }
@@ -188,6 +194,7 @@ export function DesktopShell({
   startupProjectSettled,
   mapAppAPI,
   themeMode,
+  onSetThemeMode,
   onToggleThemeMode,
   onMapReady,
 }: DesktopShellProps) {
@@ -858,6 +865,70 @@ export function DesktopShell({
                     mapControllerRef={mapControllerRef}
                     mapReadyGeneration={mapReadyGeneration}
                   />
+                  <SilentErrorBoundary label="Empty canvas launcher">
+                    <EmptyCanvasLauncher
+                      mapControllerRef={mapControllerRef}
+                      themeMode={themeMode}
+                      addDataReady={
+                        !rendererCapabilities(primaryRenderer).deferredEngineReady ||
+                        mapControllerRef.current?.kind === primaryRenderer
+                      }
+                      onSetThemeMode={(mode) => {
+                        if (onSetThemeMode) {
+                          onSetThemeMode(mode);
+                        } else if (mode !== themeMode) {
+                          onToggleThemeMode();
+                        }
+                      }}
+                      hidden={
+                        mobileShell ||
+                        layoutOptions.viewer ||
+                        layoutOptions.panelsHidden ||
+                        !layoutOptions.toolbarVisible ||
+                        storymapPresenting ||
+                        startupProjectSettled === false ||
+                        (projectUrlLoadState !== undefined &&
+                          projectUrlLoadState.status !== "idle") ||
+                        (dataUrlLoadState !== undefined && dataUrlLoadState.status !== "idle") ||
+                        (typeof window !== "undefined" &&
+                          (Boolean(projectUrlFromLocation()) ||
+                            Boolean(serviceUrlParameter(window.location.search))))
+                      }
+                    />
+                  </SilentErrorBoundary>
+                  <SilentErrorBoundary label="Floating action dock">
+                    <FloatingActionDock
+                      mapControllerRef={mapControllerRef}
+                      themeMode={themeMode}
+                      addDataReady={
+                        !rendererCapabilities(primaryRenderer).deferredEngineReady ||
+                        mapControllerRef.current?.kind === primaryRenderer
+                      }
+                      stylePanelFixedByUrl={
+                        layoutOptions.panelsHidden ||
+                        (typeof window !== "undefined" &&
+                          chromeToggle(
+                            new URLSearchParams(window.location.search),
+                            "stylePanel",
+                          ) !== undefined)
+                      }
+                      stylePanelEffectiveVisible={layoutOptions.stylePanelVisible}
+                      onSetThemeMode={(mode) => {
+                        if (onSetThemeMode) {
+                          onSetThemeMode(mode);
+                        } else if (mode !== themeMode) {
+                          onToggleThemeMode();
+                        }
+                      }}
+                      hidden={
+                        mobileShell ||
+                        layoutOptions.viewer ||
+                        layoutOptions.panelsHidden ||
+                        !layoutOptions.toolbarVisible ||
+                        storymapPresenting
+                      }
+                    />
+                  </SilentErrorBoundary>
                   <BoundsRestrictionIndicator />
                   <OffscreenFeatureArrows
                     mapControllerRef={mapControllerRef}
