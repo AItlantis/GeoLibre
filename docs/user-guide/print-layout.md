@@ -10,7 +10,9 @@ or a run of pages along a line.
 The controls are on the left and the live **Preview** on the right. The preview
 is built from a capture of the live map; after you pan, zoom, or restyle the
 map, press **Recapture map** to refresh it. Drag the splitter between the two
-halves, or the dialog's corner grip, to make more room.
+halves, or the dialog's corner grip, to make more room. Where the window is too
+narrow for the two halves, as on a phone, the preview moves below the controls,
+and the composer scrolls whenever its contents do not fit the window.
 
 The layout is saved with the project, so reopening the composer brings back the
 same page, elements, and atlas settings. A project has one layout.
