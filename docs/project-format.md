@@ -440,11 +440,13 @@ names, as tile and service layers already do. A layer whose data cannot be
 fetched, or whose reference is in neither form, stays in the project, empty,
 with a warning. Saving the project keeps the URL reference rather than
 embedding the downloaded features, unless they were edited in the app, in
-which case the edited features are embedded. Autosave, Project History and
-collaboration snapshots keep the reference the same way, and fetch the data
-again when they are restored. Share and the standalone HTML export, which must work on
-their own, embed the downloaded features. When a layer has both an inline
-`geojson` and a URL, the inline copy is drawn and the URL is not fetched.
+which case the edited features are embedded. Joined and virtual columns do not
+count as edits: they are derived again when the project opens. Autosave, Project
+History and collaboration snapshots keep the reference the same way, and fetch
+the data again when they are restored. Share and the standalone HTML export,
+which must work on their own, embed the downloaded features. When a layer has
+both an inline `geojson` and a URL, the inline copy is drawn and the URL is not
+fetched.
 
 A layer can carry an optional `beforeId`: the id of a style layer to draw it
 below, intended for basemap style layers such as `"highway_minor"` to keep

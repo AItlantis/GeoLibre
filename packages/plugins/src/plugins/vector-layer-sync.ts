@@ -15,6 +15,7 @@ import {
   useAppStore,
   documentLocale,
   resolveLabelNumberLocale,
+  withoutHistory,
 } from "@geolibre/core";
 import type { FeatureCollection } from "geojson";
 import type { PropertyValueSpecification } from "maplibre-gl";
@@ -277,9 +278,9 @@ const declinedAdoptions = new Map<string, string>();
  *
  * A layer stays with the control when it is tiled, streamed, over
  * {@link VECTOR_ADOPTION_MAX_FEATURES}, carries KML icons, or its data cannot
- * be read back. The swap does not join the undo history, since it changes who
- * draws the layer rather than the layer itself, and it leaves the dirty flag
- * alone, since a restore adopts too.
+ * be read back. The swap is no undo step of its own, since it changes who draws
+ * the layer rather than the layer itself, and undoing an earlier edit does not
+ * take it back. It leaves the dirty flag alone, since a restore adopts too.
  *
  * @param control - The vector control holding the layers.
  * @param options - `skip` excludes ids whose load is still in flight, so a
@@ -398,19 +399,13 @@ function isAdoptableCollection(value: FeatureCollection | null): value is Featur
 }
 
 /**
- * Runs a store write with the undo history paused and the dirty flag kept.
+ * Runs a store write without an undo step of its own and with the dirty flag kept.
  *
  * @param callback - The store write.
  */
 function runQuietly(callback: () => void): void {
-  const history = useAppStore.temporal.getState();
   const wasDirty = useAppStore.getState().isDirty;
-  history.pause();
-  try {
-    callback();
-  } finally {
-    history.resume();
-  }
+  withoutHistory(callback);
   if (!wasDirty) useAppStore.setState({ isDirty: false });
 }
 

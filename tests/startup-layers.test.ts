@@ -5,6 +5,7 @@ import {
   DEFAULT_LAYER_STYLE,
   parseLayersFile,
   serializeLayersFile,
+  undo,
   useAppStore,
   type GeoLibreLayer,
 } from "@geolibre/core";
@@ -140,6 +141,23 @@ describe("startup layers", () => {
     assert.equal(state.isDirty, false);
     // The fetch is not an undo step.
     assert.equal(useAppStore.temporal.getState().pastStates.length, 0);
+  });
+
+  it("keep their features when an edit made during the fetch is undone", async () => {
+    const bare = { ...fromUrl, geojson: undefined };
+    useAppStore.getState().loadProject({ ...createEmptyProject(), layers: [bare, drawn] }, null);
+    await fetchStartupLayerFeatures(
+      (entry) => !entry.geojson,
+      async () => {
+        useAppStore.getState().setLayerVisibility(drawn.id, false);
+        return { geojson: features, featureCount: 1 };
+      },
+    );
+    undo();
+    const [restored, other] = useAppStore.getState().layers;
+    assert.equal(other?.visible, true);
+    assert.equal(restored?.geojson, features);
+    assert.equal(restored?.metadata.featureCount, 1);
   });
 
   it("read a delimited text layer's rows again from its URL", async () => {
